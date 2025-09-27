@@ -37,20 +37,30 @@ homebrew_cask_apps:
   - 1password
   - alacritty
   - brave-browser
+  - claude
+  - deskpad
   - discord
   - docker
+  - figma
   - firefox
+  - ghostty
   - google-chrome
   - google-drive
+  - hoppscotch
   - insomnia
   - intellij-idea
   - jetbrains-toolbox
   - karabiner-elements
+  - kitty
   - microsoft-office
   - plex
+  - raycast
   - rectangle
   - slack
+  - spotify
+  - utm
   - visual-studio-code
   - webstorm
+  - zen
 
 homebrew_taps: []
