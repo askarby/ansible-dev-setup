@@ -1,2 +1,38 @@
-# Free AI at api.airforce
-https://discord.gg/AJDsM7jtbq
+# MacOS Setup with Ansible
+
+This repository contains an Ansible configuration for setting up a Mac from scratch. It's primary purpose is setting up a new Mac from scratch, but I endeavor to also use it for adding new software as I go so that it remains up to date. At the moment it's being used for setting up M1 based Macs running MacOS Monterey.
+
+## Getting Started
+
+Simply execute:
+
+```sh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/askarby/ansible-dev-setup/main/mac/bin/bootstrap.sh)"
+```
+
+There's a simple shell script in `bin/mac/bootstrap` which will perform the initial steps of:
+
+1. Installing Xcode
+2. Installing Ansible
+3. Fetching required Ansible roles and collections
+
+And then runs the main playbook `ansible_dev_mac.yml`.
+
+For future updates, `bin/mac/apply.sh` can be used to run just the Ansible playbook without the setup commands.
+
+It's important to note that this isn't designed to be particularly robust, particularly when it comes to required env vars, it may be required to run this. Then close the terminal and open it again and re-run and then repeat this process a few times.
+
+## What's installed
+
+The easiest way to understand what's installed is to read the contents of `ansible_mac.yml`, this configuration is fairly specific to the range of development I do personally, but may serve as a useful starting point for others. The core components are:
+
+- ZSH + Oh My Zsh as the primary shell
+- Homebrew for package management
+- ASDF for version management (along with plugins and default versions for python and javascript)
+- Docker
+- Lots of other tools and utilities
+
+## Customising
+
+Everything can be customised by editing `ansible_mac.yml`.
+
