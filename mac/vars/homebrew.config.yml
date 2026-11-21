@@ -3,6 +3,7 @@ homebrew_installed_packages:
   - asdf
   - bat
   - btop
+  - carapace
   - dockutil
   - eza
   - fd
@@ -31,6 +32,7 @@ homebrew_installed_packages:
   - openssl
   - pass
   - ripgrep
+  - serie
   - vivid
   - wget
   - w3m
@@ -43,14 +45,17 @@ homebrew_cask_apps:
   - claude
   - claude-code
   - discord
+  - deskpad
   - filmcraft
   - firefox
   - google-chrome
   - google-drive
   - herdr-app
+  - hoppscotch
   - insomnia
   - jetbrains-toolbox
   - karabiner-elements
+  - kitty
   - microsoft-office
   - plex
   - pdfcraft
@@ -58,8 +63,10 @@ homebrew_cask_apps:
   - podman-desktop
   - rectangle
   - slack
-  - skype
+  - spotify
+  - tinycast
+  - utm
   - visual-studio-code
-  - webstorm
+  - zen
 
 homebrew_taps: []

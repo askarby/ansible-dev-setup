@@ -8,7 +8,6 @@
     - vars/homebrew.config.yml
     - vars/nerdfont.config.yml
     - vars/packages.config.yml
-    - vars/terminal.config.yml
 
   pre_tasks:
     - name: Include playbook configuration.
@@ -29,6 +28,10 @@
       tags: ['dock']
 
   tasks:
+    - name: Perform Homebrew post installation tasks
+      import_tasks: tasks/homebrew-post-install.yml
+      tags: ['homebrew']
+
     - import_tasks: tasks/install-zsh.yml
       tags: ['install-zsh']
 
