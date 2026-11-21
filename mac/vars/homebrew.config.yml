@@ -14,38 +14,48 @@ homebrew_installed_packages:
   - glow
   - gnu-sed
   - gpg 
+  - herdr
   - httpie
   - iperf
+  - isync
   - jq
   - lazydocker
   - lazygit
+  - lynx
+  - msmtp
+  - neomutt
   - neovim
+  - notmuch
   - readline
+  - opencode
   - openssl
+  - pass
   - ripgrep
-  - stow
-  - tmux
-  - tmuxinator
-  - tpm
+  - vivid
   - wget
+  - w3m
   - yazi
 
 homebrew_cask_appdir: /Applications
 homebrew_cask_apps:
   - 1password
-  - alacritty
   - brave-browser
+  - claude
+  - claude-code
   - discord
-  - docker
+  - filmcraft
   - firefox
   - google-chrome
   - google-drive
+  - herdr-app
   - insomnia
-  - intellij-idea
   - jetbrains-toolbox
   - karabiner-elements
   - microsoft-office
   - plex
+  - pdfcraft
+  - photocraft
+  - podman-desktop
   - rectangle
   - slack
   - skype

@@ -2,5 +2,12 @@
 stow_packages:
 - alacritty
 - asdf
+- bat
 - git
+- glow
+- isync
+- kitty
+- neovim
+- tmux
+- yazi
 - zsh

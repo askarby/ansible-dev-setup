@@ -26,13 +26,16 @@ It's important to note that this isn't designed to be particularly robust, parti
 
 The easiest way to understand what's installed is to read the contents of `ansible_mac.yml`, this configuration is fairly specific to the range of development I do personally, but may serve as a useful starting point for others. The core components are:
 
-- ZSH + Oh My Zsh as the primary shell
+- [ZSH](zsh) + [Oh My Zsh](ohmyzsh) as the primary shell
 - Homebrew for package management
 - ASDF for version management (along with plugins and default versions for python and javascript)
-- Docker
+- Podman
 - Lots of other tools and utilities
 
 ## Customising
 
 Everything can be customised by editing `ansible_mac.yml`.
 
+<!-- Links -->
+[zsh]: https://www.zsh.org/
+[ohmyzsh]: https://ohmyz.sh/
