@@ -6,3 +6,9 @@ asdf_plugins:
   - name: java
     lts_version: zulu-25.38.201
     plugin_url: https://github.com/halcyon/asdf-java.git
+  - name: golang
+    lts_version: 1.27.4
+    plugin_url: https://github.com/asdf-community/asdf-golang.git
+  - name: rust
+    lts_version: 1.100.0
+    plugin_url: https://github.com/asdf-community/asdf-rust.git
