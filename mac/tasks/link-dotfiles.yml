@@ -1,0 +1,23 @@
+---
+- name: Determine installed version of Node.js
+  set_fact:
+    dotty_node_version: "{{ asdf_plugins | selectattr('name', 'equalto', 'nodejs') | map(attribute='lts_version') | first }}"
+
+- name: Check if dotty has been configured
+  stat:
+    path: "{{ lookup('env', 'XDG_CONFIG_HOME') | default(lookup('env', 'HOME') ~ '/.config', true) }}/dotty/config.toml"
+  register: dotty_config
+
+- name: Configure dotty to use the dotfiles repository
+  command: "{{ lookup('env', 'HOME') }}/.bin/dotty init --repo {{ lookup('env', 'HOME') }}/.dotfiles"
+  environment:
+    PATH: "{{ lookup('env', 'HOME') }}/.asdf/installs/nodejs/{{ dotty_node_version }}/bin:{{ ansible_env.PATH }}"
+  when: not dotty_config.stat.exists
+
+# dotty never overwrites existing files: on a conflict nothing is linked and this task fails
+- name: Link dotfiles with dotty
+  command: "{{ lookup('env', 'HOME') }}/.bin/dotty link --all"
+  environment:
+    PATH: "{{ lookup('env', 'HOME') }}/.asdf/installs/nodejs/{{ dotty_node_version }}/bin:{{ ansible_env.PATH }}"
+  register: dotty_link
+  changed_when: "'Already up to date' not in dotty_link.stdout"

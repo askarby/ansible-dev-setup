@@ -1,9 +1,4 @@
 ---
-####################
-# Misc. enablement #
-####################
-configure_dotfiles: true
-
 ######################
 # Dock Configuration #
 ######################

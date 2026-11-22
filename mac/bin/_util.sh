@@ -9,10 +9,10 @@ fi
 
 assert_directory_exists () {
     local DIRECTORY="$1"
-    local MESSAGE"${2:="[ERROR] Directory '$DIRECTORY' doesn't exist"}"
+    local MESSAGE="${2:-"[ERROR] Directory '$DIRECTORY' doesn't exist"}"
 
     if [ ! -d "${DIRECTORY}" ]; then
         echo $MESSAGE
-        exit -1
+        exit 1
     fi
 }

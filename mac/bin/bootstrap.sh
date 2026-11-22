@@ -12,32 +12,51 @@
 # ... This installs pre-requirements, clones required repositories
 #     to allow for performing the Ansible installation!
 
-# Get absolute path to "bin"-folder
-SCRIPT_DIR=$(dirname -- "$(readlink -f -- "$BASH_SOURCE")")
+# Abort on the first failing command
+set -e
 
 #################################################
 # Configuration (setup variables used in script #
 #################################################
-# ... Ideally, this would be sourcing in ./_config.sh, but
-#     it's not possible, to do through "sh -c" and "curl"
+# ... All variables are defined in _config.sh (and only there). As this script
+#     is run through "sh -c" and "curl", the repository isn't available yet,
+#     so _config.sh is downloaded to a temporary file and sourced from there.
+CONFIG_URL=https://raw.githubusercontent.com/askarby/ansible-dev-setup/main/mac/bin/_config.sh
+CONFIG_FILE=$(mktemp)
+trap 'rm -f "$CONFIG_FILE"' EXIT
 
-# Home directories
-export DEV_SETUP_HOME="$HOME/.ansible-dev-setup"
-export DOTFILES_STOW="$HOME/.dotfiles"
+if ! curl -fsSL "$CONFIG_URL" -o "$CONFIG_FILE"; then
+  echo "[ERROR] Unable to download configuration from: $CONFIG_URL"
+  exit 1
+fi
+. "$CONFIG_FILE"
 
-# Homebrew bin folder
-export HOMEBREW_BIN="/opt/homebrew/bin"
+#############
+# Functions #
+#############
+# clone_or_update <description> <repository url> <target directory>
+clone_or_update () {
+  local DESCRIPTION="$1"
+  local URL="$2"
+  local TARGET="$3"
 
-# Github repositories
-REPO_ANSIBLE=https://github.com/askarby/ansible-dev-setup.git
-REPO_DOTFILES=https://github.com/askarby/dotfiles
+  if [ -d "$TARGET/.git" ]; then
+    echo "[INFO] Github repository ($DESCRIPTION) has been cloned, updating it instead!"
+    echo ""
+    git -C "$TARGET" pull origin main
+    echo ""
+  else
+    echo "[INFO] Github repository ($DESCRIPTION) has NOT been cloned, cloning into: $TARGET..."
+    echo ""
+    git clone "$URL" "$TARGET"
+    echo ""
+  fi
+}
 
 ######################
 # Xcode installation #
 ######################
-xcode-select -p  > /dev/null 2> /dev/null
-
-if [ $? -ne 0 ]; then
+if ! xcode-select -p > /dev/null 2> /dev/null; then
     echo "[INFO] Xcode (command line developer tools) doesn't seem to have been installed - launching installer"
     echo ""
     echo "... please look for Xcode installation window (should be visible on screen, or at least in Dock)"
@@ -54,32 +73,17 @@ fi
 ####################################
 # Clone ansible (setup) repository #
 ####################################
-if [ -d "$DEV_SETUP_HOME/.git" ]; then
-  echo "[INFO] Github repository (with ansible setup) has been cloned, updating it instead!"
-  echo ""
-  git --git-dir="$DEV_SETUP_HOME/.git" pull origin main
-  echo ""
-else 
-  echo "[INFO] Github repository (with ansible setup) has NOT been cloned, cloning into: $DEV_SETUP_HOME..."
-  echo ""
-  git clone $REPO_ANSIBLE $DEV_SETUP_HOME
-  echo ""
-fi
+clone_or_update "with ansible setup" "$REPO_ANSIBLE" "$DEV_SETUP_HOME"
 
 #############################
 # Clone dotfiles repository #
 #############################
-if [ -d "$DOTFILES_STOW" ]; then
-  echo "[INFO] Github repository (with dot files) has been cloned, updating it instead!"
-  echo ""
-  git --git-dir="$REPO_DOTFILES/.git" pull origin main
-  echo ""
-else 
-  echo "[INFO] Github repository (with dot files) has NOT been cloned, cloning into: $DOTFILES_STOW..."
-  echo ""
-  git clone $REPO_DOTFILES $DOTFILES_STOW
-  echo ""
-fi
+clone_or_update "with dot files" "$REPO_DOTFILES" "$DOTFILES_HOME"
+
+##############################
+# Clone cli-tools repository #
+##############################
+clone_or_update "with cli-tools" "$REPO_CLI_TOOLS" "$CLI_TOOLS_HOME"
 
 ####################
 # Install Homebrew #
@@ -95,21 +99,22 @@ else
 fi
 
 ###################
-# Install Ansible # 
+# Install Ansible #
 ###################
-pip3 list | grep ansible
-if [ $? -ne 0 ]; then
-    echo "[INFO] Ansible doesn't seem to have been installed - installing!"
-    echo ""
-    echo "... you'll be prompted to enter your password to run as superuser"
-    echo ""
+# ... Homebrew was installed in the step above, make sure its binaries are on the path
+export PATH="$HOMEBREW_BIN:$PATH"
 
-    sudo pip3 install --ignore-installed ansible
+for FORMULA in ansible ansible-lint; do
+  if brew list --formula "$FORMULA" > /dev/null 2> /dev/null; then
+    echo "[INFO] $FORMULA seems to be installed, moving on to next step!"
     echo ""
-else 
-    echo "[INFO] Ansible seems to be installed, moving on to next step!"
+  else
+    echo "[INFO] $FORMULA doesn't seem to have been installed - installing it with Homebrew!"
     echo ""
-fi
+    brew install "$FORMULA"
+    echo ""
+  fi
+done
 
 ######################################
 # Install (add) Ansible requirements #

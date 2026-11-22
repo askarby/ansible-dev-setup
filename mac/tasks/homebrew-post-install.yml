@@ -1,14 +1,21 @@
 ---
 - name: Create device configuration folder
-  stat:
+  file:
     path: "{{ lookup('env', 'HOME') }}/.device-cfg"
-  register: cfg_location
+    state: directory
+    mode: "0755"
 
-- name: Create device configuration folder
-  shell: mkdir "{{ lookup('env', 'HOME') }}/.device-cfg"
-  when: not cfg_location.stat.exists
+- name: Add homebrew prefix comment to environment
+  lineinfile:
+    path: "{{ lookup('env', 'HOME') }}/.device-cfg/env.zsh"
+    line: "# Reference to Homebrew directory"
+    create: true
+    mode: "0644"
 
 - name: Add homebrew prefix to environment
-  shell: |
-    echo "# Reference to Homebrew directory" >> "{{ lookup('env', 'HOME') }}/.device-cfg/env.zsh"
-    echo "export HOMEBREW_PREFIX=\"/opt/homebrew\"" >> "{{ lookup('env', 'HOME') }}/.device-cfg/env.zsh"
+  lineinfile:
+    path: "{{ lookup('env', 'HOME') }}/.device-cfg/env.zsh"
+    regexp: '^export HOMEBREW_PREFIX='
+    line: 'export HOMEBREW_PREFIX="/opt/homebrew"'
+    create: true
+    mode: "0644"

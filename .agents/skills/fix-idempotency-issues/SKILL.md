@@ -1,20 +1,20 @@
 ---
 name: fix-idempotency-issues
-description: Fix the known idempotency and script bugs listed in AGENTS.md. Use only when asked to clean up existing issues.
+description: Audit and fix idempotency problems in Ansible tasks and shell scripts. Use when asked to clean up or review existing automation.
 ---
 
-# Fix known issues
+# Fix idempotency issues
 
-Fix one at a time, validate each (see `validate-changes`), and keep diffs small. Never run the playbook to test; reason about re-runs instead.
+Fix one problem at a time, validate each (see `validate-changes`), and keep diffs small. Never run the playbook to test; reason about re-runs instead.
 
-1. **`mac/tasks/homebrew-post-install.yml`**: replace `>>` appends with `lineinfile` (`create: true`, exact `line:`), so repeated runs do not duplicate lines.
-2. **`mac/tasks/asdf-plugin-install.yml`**:
-   - Make `asdf plugin add` safe on re-run (check `asdf plugin list` first, or use `failed_when` on the "already added" message with `changed_when`).
-   - Replace the `grep ... || echo 'not installed'` and `ignore_errors` with `failed_when: false` plus a `rc` check.
-   - Replace `gsed` + `echo >>` on `~/.tool-versions` with `lineinfile` using `regexp: '^{{ item.name }} '`.
-3. **`mac/tasks/stow.yml`, `install-zsh.yml`, `extra-packages.yml`**: add `changed_when`/`creates:` to `shell` tasks. Replace `local_action: command which zsh` with a `stat` on `/opt/homebrew/bin/zsh`.
-4. **`mac/bin/_util.sh`**: fix `local MESSAGE"${2:=...}"` to `local MESSAGE="${2:-...}"`.
-5. **`mac/bin/bootstrap.sh`**: point the dotfiles pull's `--git-dir` at the local checkout (`$DOTFILES_STOW/.git`), not the repo URL.
-6. **`mac/ansible.cfg`**: remove the `inventory = inventory` line, or add the file. `apply.sh` passes `-i "localhost,"` explicitly.
+Look for these patterns in `mac/tasks/` and `mac/bin/`:
 
-After each fix, update the "Known issues" list in `AGENTS.md`.
+- **`>>` appends or `echo` into files**: use `lineinfile` (with `regexp` and `create: true`).
+- **`shell:` where `command:` works**: switch to `command:` and avoid shell quoting problems.
+- **Tasks that always report "changed"**: add `changed_when`, `creates:` or a `when` guard (for example, check state with a read-only `command` first).
+- **`ignore_errors` or `grep ... || echo` tricks**: use `failed_when: false` and inspect `rc`/`stdout` instead.
+- **`local_action`**: unnecessary here, since the play runs on localhost.
+- **Shell script bugs**: check with `bash -n` (and `shellcheck` if available), especially parameter expansions such as `${2:-default}`.
+- **Config pointing at missing files** (for example an `inventory` path in `mac/ansible.cfg`).
+
+Record any problem you cannot fix in the "Known issues" section of `AGENTS.md`.

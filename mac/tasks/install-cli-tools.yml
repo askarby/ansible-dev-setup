@@ -1,0 +1,14 @@
+---
+- name: Determine installed version of Node.js
+  set_fact:
+    cli_tools_node_version: "{{ asdf_plugins | selectattr('name', 'equalto', 'nodejs') | map(attribute='lts_version') | first }}"
+
+- name: Install cli-tools (dependencies and links in ~/.bin)
+  command: ./install.sh
+  args:
+    chdir: "{{ lookup('env', 'HOME') }}/.cli-tools"
+  environment:
+    PATH: "{{ lookup('env', 'HOME') }}/.asdf/installs/nodejs/{{ cli_tools_node_version }}/bin:{{ ansible_env.PATH }}"
+  register: cli_tools_install
+  # install.sh is idempotent, it only reports "linked" for new links (already linked ones are "ok")
+  changed_when: cli_tools_install.stdout is search('(?m)^\s+linked\s') or 'running npm install' in cli_tools_install.stdout

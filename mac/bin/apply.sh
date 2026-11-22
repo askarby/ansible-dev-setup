@@ -11,6 +11,9 @@
 #
 # ... This installs performs the actual Ansible execution!
 
+# Abort on the first failing command
+set -e
+
 # Get absolute path to "bin"-folder
 SCRIPT_DIR=$(dirname -- "$(readlink -f -- "$BASH_SOURCE")")
 
@@ -32,7 +35,8 @@ export PATH=$HOMEBREW_BIN:$PATH
 # Check Repositories have been checked out #
 ############################################
 assert_directory_exists "$DEV_SETUP_HOME" "[ERROR] Ansible repository has not been checked out, consider running bootstrap.sh first!"
-assert_directory_exists "$DOTFILES_STOW" "[ERROR] .dotfiles repository has not been checked out, consider running bootstrap.sh first!"
+assert_directory_exists "$DOTFILES_HOME" "[ERROR] .dotfiles repository has not been checked out, consider running bootstrap.sh first!"
+assert_directory_exists "$CLI_TOOLS_HOME" "[ERROR] cli-tools repository has not been checked out, consider running bootstrap.sh first!"
 
 ################
 # Run playbook #

@@ -35,16 +35,18 @@
     - import_tasks: tasks/install-zsh.yml
       tags: ['install-zsh']
 
-    - import_tasks: tasks/stow.yml
-      when: configure_dotfiles
-      tags: ['stow']
-
     - name: Install ASDF Plugins      
       include_tasks: tasks/asdf-plugin-install.yml
       loop: "{{ asdf_plugins }}"
       loop_control:
         label: "Installing ASDF plugin {{ item.name }}"
       tags: ['asdf']
+
+    - import_tasks: tasks/install-cli-tools.yml
+      tags: ['cli-tools']
+
+    - import_tasks: tasks/link-dotfiles.yml
+      tags: ['dotfiles']
 
     - import_tasks: tasks/extra-packages.yml
       tags: ['extra-packages']

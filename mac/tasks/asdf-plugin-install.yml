@@ -1,30 +1,33 @@
 ---
+- name: List installed ASDF plugins
+  command: asdf plugin list
+  register: asdf_plugin_list
+  changed_when: false
+  failed_when: false
+
 - name: Adding plugin
-  shell: "asdf plugin add {{ item.name }} {{ item.plugin_url }}"
+  command: "asdf plugin add {{ item.name }} {{ item.plugin_url }}"
+  when: item.name not in asdf_plugin_list.stdout_lines
 
 - name: Check if already installed
-  shell: "asdf list {{ item.name}} | grep {{ item.lts_version }} || echo 'not installed'"
+  command: "asdf list {{ item.name }}"
   register: status
-  ignore_errors: true
+  changed_when: false
+  failed_when: false
 
 - name: Actual plugin installation
-  when: status.stdout is match("not installed")
+  when: item.lts_version not in status.stdout
   block:
     - name: Installing LTS version of toolchain managed by plugin
-      shell:  "asdf install {{ item.name }} {{ item.lts_version }}"
+      command: "asdf install {{ item.name }} {{ item.lts_version }}"
 
     - name: Reshim plugin
-      shell: "asdf reshim {{ item.name }}"
+      command: "asdf reshim {{ item.name }}"
 
-    - name: Check if .tool-versions exists
-      stat:
+    - name: Set LTS version in global .tool-versions
+      lineinfile:
         path: "{{ lookup('env', 'HOME') }}/.tool-versions"
-      register: tool_versions_result
-
-    - name: Remove old LTS version from global .tool-versions
-      shell: "gsed -i '/{{ item.name }}/d' {{ lookup('env', 'HOME') }}/.tool-versions"
-      when: tool_versions_result.stat.exists
-
-    - name: Add new LTS version to global .tool-versions
-      shell: "echo \"{{ item.name }} {{ item.lts_version }}\" >> {{ lookup('env', 'HOME') }}/.tool-versions"
-
+        regexp: '^{{ item.name }} '
+        line: "{{ item.name }} {{ item.lts_version }}"
+        create: true
+        mode: "0644"
