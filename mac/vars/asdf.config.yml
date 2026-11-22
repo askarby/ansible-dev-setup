@@ -1,8 +1,8 @@
 ---
 asdf_plugins:
   - name: nodejs
-    lts_version: 22.14.0
+    lts_version: 26.13.1
     plugin_url: https://github.com/asdf-vm/asdf-nodejs.git
   - name: java
-    lts_version: zulu-21.40.17
+    lts_version: zulu-25.38.201
     plugin_url: https://github.com/halcyon/asdf-java.git
