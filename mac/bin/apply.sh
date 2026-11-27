@@ -62,7 +62,13 @@ printf '#!/bin/sh\ncat "%s"\n' "$SECRET_DIR/password" > "$SECRET_DIR/askpass.sh"
 chmod 700 "$SECRET_DIR/askpass.sh"
 export SUDO_ASKPASS="$SECRET_DIR/askpass.sh"
 
+# The Homebrew role hands "ansible_become_password" to the homebrew_cask module,
+# which uses it for its own sudo calls. Expose the password as that variable
+# (JSON-encoded, so special characters are safe) through a private vars file.
+python3 -c 'import json,sys; print(json.dumps({"ansible_become_password": open(sys.argv[1]).read().rstrip("\n")}))' \
+    "$SECRET_DIR/password" > "$SECRET_DIR/vars.json"
+
 ################
 # Run playbook #
 ################
-ansible-playbook -i "localhost," -c local "$SCRIPT_DIR/../main.yml" --become-password-file "$SECRET_DIR/askpass.sh"
+ansible-playbook -i "localhost," -c local "$SCRIPT_DIR/../main.yml" --extra-vars "@$SECRET_DIR/vars.json"

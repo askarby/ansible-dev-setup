@@ -34,7 +34,7 @@ Run from `mac/` unless stated otherwise.
 | Lint | `ansible-lint` |
 | Syntax check | `ansible-playbook -i "localhost," -c local main.yml --syntax-check` |
 | First-time setup (human only) | `mac/bin/bootstrap.sh` |
-| Apply (human only) | `mac/bin/apply.sh` (asks for the sudo password once, exposes it to sudo via a temporary `SUDO_ASKPASS` helper, then runs `ansible-playbook -i "localhost," -c local main.yml --become-password-file <helper>`) |
+| Apply (human only) | `mac/bin/apply.sh` (asks for the sudo password once, exposes it to sudo via a temporary `SUDO_ASKPASS` helper, then runs `ansible-playbook -i "localhost," -c local main.yml --extra-vars @<private vars file with ansible_become_password>`) |
 
 Tags: `homebrew`, `install-zsh`, `asdf`, `cli-tools`, `dotfiles`, `extra-packages`, `nerdfonts`, `dock`, `post`. Use `--tags` to run a subset.
 
