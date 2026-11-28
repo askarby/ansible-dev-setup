@@ -44,6 +44,7 @@ Tags: `homebrew`, `install-zsh`, `asdf`, `cli-tools`, `dotfiles`, `extra-package
 - YAML starts with `---` and uses 2-space indentation. Task names are sentence case.
 - Tags are written as lists, one per concern: `tags: ['asdf']`.
 - Feature toggles are booleans in `vars/default.config.yml`, used with `when:`.
+- `tasks/homebrew-pre-install.yml` (a `pre_tasks` entry, toggle `check_homebrew_compatibility`) drops formulae/casks whose macOS requirement the host does not meet, using `brew info --json=v2`. Set `homebrew_fail_on_incompatible: true` to fail instead of skip.
 - Use `lookup('env', 'HOME')` for home-directory paths. Homebrew lives in `/opt/homebrew`.
 - Node and Java are managed by asdf, and global npm packages install through the asdf-managed Node.
 - Do not edit `mac/roles/`. It is fetched from Galaxy and gitignored.

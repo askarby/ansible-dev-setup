@@ -1,4 +1,12 @@
 ---
+##########################
+# Homebrew compatibility #
+##########################
+# Skip formulae/casks that require a newer macOS than this host runs.
+check_homebrew_compatibility: true
+# Fail the run instead of skipping (with a warning) when one is found.
+homebrew_fail_on_incompatible: false
+
 ######################
 # Dock Configuration #
 ######################

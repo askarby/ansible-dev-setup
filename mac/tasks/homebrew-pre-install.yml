@@ -1,0 +1,123 @@
+---
+# Skips Homebrew formulae/casks that declare a macOS requirement this host does
+# not meet (e.g. a cask needing macOS 26 on macOS 15). Runs before the homebrew
+# role, using read-only `brew info` calls, so nothing is installed here.
+# On a first run brew does not exist yet; the check is then skipped.
+- name: Check if Homebrew is installed
+  stat:
+    path: /opt/homebrew/bin/brew
+  register: brew_binary
+
+- name: Check Homebrew package compatibility with this macOS version
+  when: brew_binary.stat.exists
+  block:
+    - name: Collect Homebrew package names
+      set_fact:
+        brew_cask_names: >-
+          {{ (homebrew_cask_apps | select('string') | list)
+             + (homebrew_cask_apps | select('mapping') | map(attribute='name') | list) }}
+        brew_formula_names: >-
+          {{ (homebrew_installed_packages | select('string') | list)
+             + (homebrew_installed_packages | select('mapping') | map(attribute='name') | list) }}
+
+    - name: Read cask metadata
+      command:
+        argv: "{{ ['/opt/homebrew/bin/brew', 'info', '--json=v2', '--cask'] + brew_cask_names }}"
+      environment:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+        HOMEBREW_NO_ANALYTICS: "1"
+      become: false
+      register: brew_cask_info
+      changed_when: false
+      failed_when: false
+      when: brew_cask_names | length > 0
+
+    - name: Read formula metadata
+      command:
+        argv: "{{ ['/opt/homebrew/bin/brew', 'info', '--json=v2'] + brew_formula_names }}"
+      environment:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+        HOMEBREW_NO_ANALYTICS: "1"
+      become: false
+      register: brew_formula_info
+      changed_when: false
+      failed_when: false
+      when: brew_formula_names | length > 0
+
+    - name: Warn if metadata could not be read
+      debug:
+        msg: "Skipping compatibility check for {{ item.key }}: {{ item.value.stderr | default('') | trim }}"
+      loop:
+        - { key: casks, value: "{{ brew_cask_info | default({}) }}" }
+        - { key: formulae, value: "{{ brew_formula_info | default({}) }}" }
+      loop_control:
+        label: "{{ item.key }}"
+      when: item.value.rc is defined and item.value.rc != 0
+
+    # A requirement such as {">=": ["26"]} means "macOS >= 26".
+    - name: Find incompatible casks
+      set_fact:
+        brew_incompatible_casks_json: >-
+          {%- set ns = namespace(bad=[]) -%}
+          {%- if brew_cask_info.rc | default(1) == 0 -%}
+          {%- for c in (brew_cask_info.stdout | from_json).casks -%}
+          {%- for op, versions in ((c.depends_on | default({})).macos | default({})).items() -%}
+          {%- for v in versions -%}
+          {%- if not (ansible_facts['distribution_version'] is version(v, op)) -%}
+          {%- set ns.bad = ns.bad + [{'names': [c.token, c.full_token], 'reason': c.token ~ ' (requires macOS ' ~ op ~ ' ' ~ v ~ ')'}] -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {%- endif -%}
+          {{ ns.bad | to_json }}
+
+    # Formula macOS requirements are minimum versions.
+    - name: Find incompatible formulae
+      set_fact:
+        brew_incompatible_formulae_json: >-
+          {%- set ns = namespace(bad=[]) -%}
+          {%- if brew_formula_info.rc | default(1) == 0 -%}
+          {%- for f in (brew_formula_info.stdout | from_json).formulae -%}
+          {%- set names = [f.name, f.full_name] + (f.aliases | default([])) -%}
+          {%- if f.disabled | default(false) -%}
+          {%- set ns.bad = ns.bad + [{'names': names, 'reason': f.name ~ ' (disabled)'}] -%}
+          {%- endif -%}
+          {%- for r in f.requirements | default([]) | selectattr('name', 'equalto', 'macos') -%}
+          {%- if r.version and not (ansible_facts['distribution_version'] is version(r.version, '>=')) -%}
+          {%- set ns.bad = ns.bad + [{'names': names, 'reason': f.name ~ ' (requires macOS >= ' ~ r.version ~ ')'}] -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {%- endif -%}
+          {{ ns.bad | to_json }}
+
+    # Block templates render as strings, so decode them to lists.
+    - name: Decode incompatible package lists
+      set_fact:
+        brew_incompatible_casks: "{{ brew_incompatible_casks_json | from_json }}"
+        brew_incompatible_formulae: "{{ brew_incompatible_formulae_json | from_json }}"
+
+    - name: Report incompatible Homebrew packages
+      debug:
+        msg: >-
+          Skipping Homebrew packages incompatible with macOS
+          {{ ansible_facts['distribution_version'] }}:
+          {{ (brew_incompatible_casks + brew_incompatible_formulae) | map(attribute='reason') | join(', ') }}
+      when: (brew_incompatible_casks + brew_incompatible_formulae) | length > 0
+
+    - name: Fail on incompatible Homebrew packages
+      fail:
+        msg: "Incompatible Homebrew packages: {{ (brew_incompatible_casks + brew_incompatible_formulae) | map(attribute='reason') | join(', ') }}"
+      when:
+        - homebrew_fail_on_incompatible
+        - (brew_incompatible_casks + brew_incompatible_formulae) | length > 0
+
+    - name: Remove incompatible Homebrew packages from the install lists
+      set_fact:
+        homebrew_cask_apps: >-
+          {{ (homebrew_cask_apps | select('string') | reject('in', brew_incompatible_casks | map(attribute='names') | flatten) | list)
+             + (homebrew_cask_apps | select('mapping') | rejectattr('name', 'in', brew_incompatible_casks | map(attribute='names') | flatten) | list) }}
+        homebrew_installed_packages: >-
+          {{ (homebrew_installed_packages | select('string') | reject('in', brew_incompatible_formulae | map(attribute='names') | flatten) | list)
+             + (homebrew_installed_packages | select('mapping') | rejectattr('name', 'in', brew_incompatible_formulae | map(attribute='names') | flatten) | list) }}

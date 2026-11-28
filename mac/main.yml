@@ -16,6 +16,11 @@
         - "{{ playbook_dir }}/config.yml"
       tags: ['always']
 
+    - name: Check Homebrew package compatibility
+      import_tasks: tasks/homebrew-pre-install.yml
+      when: check_homebrew_compatibility
+      tags: ['homebrew']
+
   roles:
     - role: elliotweiser.osx-command-line-tools
     - role: geerlingguy.mac.homebrew
