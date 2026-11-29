@@ -53,7 +53,6 @@ homebrew_cask_apps:
   - google-drive
   - herdr-app
   - hoppscotch
-  - insomnia
   - jetbrains-toolbox
   - karabiner-elements
   - kitty
@@ -68,6 +67,5 @@ homebrew_cask_apps:
   - tinycast
   - utm
   - visual-studio-code
-  - zen
 
 homebrew_taps: []
