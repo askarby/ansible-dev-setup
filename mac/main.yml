@@ -25,9 +25,6 @@
     - role: elliotweiser.osx-command-line-tools
     - role: geerlingguy.mac.homebrew
       tags: ['homebrew']
-    - role: ctorgalson.nerdfonts
-      when: install_nerdfonts
-      tags: ['nerdfonts']
     - role: geerlingguy.mac.dock
       when: configure_dock
       tags: ['dock']
@@ -46,6 +43,11 @@
       loop_control:
         label: "Installing ASDF plugin {{ item.name }}"
       tags: ['asdf']
+
+    - name: Install Nerd Fonts
+      import_tasks: tasks/install-nerdfonts.yml
+      when: install_nerdfonts
+      tags: ['nerdfonts']
 
     - import_tasks: tasks/install-cli-tools.yml
       tags: ['cli-tools']

@@ -1,0 +1,45 @@
+---
+- name: Ensure fonts directory exists
+  ansible.builtin.file:
+    path: "{{ nerdfonts_fonts_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Check which Nerd Fonts are already installed
+  ansible.builtin.stat:
+    path: "{{ nerdfonts_fonts_dir }}/{{ item }}"
+  loop: "{{ nerdfonts_files }}"
+  register: nerdfonts_stat
+
+- name: Determine missing Nerd Fonts
+  ansible.builtin.set_fact:
+    nerdfonts_missing: "{{ nerdfonts_stat.results | rejectattr('stat.exists') | map(attribute='item') | list }}"
+
+- name: Install missing Nerd Fonts
+  when: nerdfonts_missing | length > 0
+  block:
+    - name: Create temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: nerdfonts.
+      register: nerdfonts_tmp
+
+    - name: Download Nerd Fonts release archive
+      ansible.builtin.get_url:
+        url: "{{ nerdfonts_url }}"
+        dest: "{{ nerdfonts_tmp.path }}/{{ nerdfonts_archive }}"
+        checksum: "{{ nerdfonts_archive_checksum }}"
+        mode: "0644"
+
+    - name: Extract missing fonts
+      # unarchive cannot select members with macOS bsdtar, so call tar directly.
+      ansible.builtin.command:  # noqa: command-instead-of-module
+        argv: >-
+          {{ ['tar', '-xJf', nerdfonts_tmp.path ~ '/' ~ nerdfonts_archive,
+              '-C', nerdfonts_fonts_dir] + nerdfonts_missing }}
+  always:
+    - name: Remove temporary download directory
+      ansible.builtin.file:
+        path: "{{ nerdfonts_tmp.path }}"
+        state: absent
+      when: nerdfonts_tmp.path is defined

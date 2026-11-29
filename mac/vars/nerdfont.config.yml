@@ -1,9 +1,16 @@
 ---
 install_nerdfonts: true
 
-nf_user: "{{ lookup('env', 'USER') }}"
-nf_single_fonts:
-  - "Meslo/S/Regular/MesloLGSNerdFont-Regular.ttf"
-  - "Meslo/S/Bold/MesloLGSNerdFont-Bold.ttf"  
-  - "Meslo/S/Italic/MesloLGSNerdFont-Italic.ttf"
-  - "Meslo/S/Bold-Italic/MesloLGSNerdFont-BoldItalic.ttf"
+# Fonts are taken from a version-pinned Nerd Fonts release asset (immutable),
+# not from the repository tree. To upgrade: bump the version, update the
+# checksum, and delete the existing font files so they are installed again.
+nerdfonts_version: "v3.5.1"
+nerdfonts_archive: "Meslo.tar.xz"
+nerdfonts_archive_checksum: "sha256:6b6624632dc6873dfb7681c3f818e7c01ab601ab707690b6440933bbe57e2b11"
+nerdfonts_url: "https://github.com/ryanoasis/nerd-fonts/releases/download/{{ nerdfonts_version }}/{{ nerdfonts_archive }}"
+nerdfonts_fonts_dir: "{{ lookup('env', 'HOME') }}/Library/Fonts"
+nerdfonts_files:
+  - "MesloLGSNerdFont-Regular.ttf"
+  - "MesloLGSNerdFont-Bold.ttf"
+  - "MesloLGSNerdFont-Italic.ttf"
+  - "MesloLGSNerdFont-BoldItalic.ttf"
