@@ -3,7 +3,6 @@ homebrew_installed_packages:
   - asdf
   - bat
   - btop
-  - carapace
   - dockutil
   - eza
   - fd
@@ -30,9 +29,10 @@ homebrew_installed_packages:
   - notmuch
   - readline
   - opencode
-  - openssl
+  - openssl  
   - pass
   - ripgrep
+  - ruby
   - serie
   - vivid
   - wget
@@ -51,11 +51,13 @@ homebrew_cask_apps:
   - firefox
   - google-chrome
   - google-drive
+  - handy
   - herdr-app
   - hoppscotch
   - jetbrains-toolbox
   - karabiner-elements
   - kitty
+  - lm-studio
   - microsoft-office
   - plex
   - pdfcraft
