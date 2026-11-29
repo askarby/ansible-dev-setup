@@ -23,6 +23,7 @@ homebrew_installed_packages:
   - lazydocker
   - lazygit
   - lynx
+  - mole
   - msmtp
   - neomutt
   - neovim
